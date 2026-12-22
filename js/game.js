@@ -19,6 +19,9 @@
   const pauseBtn = document.getElementById("pause-btn");
   const menuBtn = document.getElementById("menu-btn");
   const hudThread = document.getElementById("hud-thread");
+  const hudScore = document.getElementById("hud-score");
+
+  let score = 0;
 
   const LOGICAL_WIDTH = 1200;
   const LOGICAL_HEIGHT = 700;
@@ -50,6 +53,16 @@
 
   const windSystem =
     typeof window.WindSystem === "function" ? new window.WindSystem() : null;
+
+  const seamManager =
+    typeof window.SeamManager === "function"
+      ? new window.SeamManager({
+          onScore: function (points) {
+            score += points;
+            if (hudScore) hudScore.textContent = String(score);
+          },
+        })
+      : null;
 
   const howToPlayModal = document.getElementById("how-to-play-modal");
   const settingsModal = document.getElementById("settings-modal");
@@ -164,6 +177,13 @@
       if (hudThread) {
         hudThread.textContent = Math.round(playerBobbin.threadCapacity) + "%";
       }
+
+      if (seamManager) {
+        seamManager.update(dt, playerBobbin);
+        if (seamManager.completed && seamManager.feedbackTimer === 0) {
+          seamManager.nextPattern();
+        }
+      }
     }
   }
 
@@ -200,7 +220,10 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(34, 34, LOGICAL_WIDTH - 68, LOGICAL_HEIGHT - 68);
 
-    // Render wind indicator, unwound thread, and the wooden bobbin
+    // Render seam pattern, wind indicator, unwound thread, and the wooden bobbin
+    if (seamManager) {
+      seamManager.render(ctx);
+    }
     if (windSystem) {
       windSystem.render(ctx, LOGICAL_WIDTH);
     }
@@ -270,6 +293,9 @@
     if (gameContainer) gameContainer.hidden = false;
     currentState = GameState.PLAYING;
     elapsedTime = 0;
+    score = 0;
+    if (hudScore) hudScore.textContent = "0";
+    if (seamManager) seamManager.selectPattern(0);
     if (pauseBtn) pauseBtn.textContent = "Pause";
     startLoop();
   }
@@ -413,6 +439,9 @@
       if (Object.values(GameState).includes(nextState)) {
         currentState = nextState;
       }
+    },
+    selectPattern: function (index) {
+      if (seamManager) seamManager.selectPattern(index);
     },
     startGame: startGame,
     pauseGame: pauseGame,
