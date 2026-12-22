@@ -22,6 +22,7 @@
   const hudScore = document.getElementById("hud-score");
   const hudTemp = document.getElementById("hud-temp");
   const hudWarning = document.getElementById("hud-warning");
+  const hudLevel = document.getElementById("hud-level");
 
   let score = 0;
 
@@ -256,10 +257,15 @@
         seamManager.update(dt, playerBobbin);
         if (seamManager.completed && seamManager.feedbackTimer === 0) {
           completedSeamsCount += 1;
-          if (completedSeamsCount >= 5) {
+          const levelCfg = window.GameLevels
+            ? window.GameLevels.getLevelConfig(currentLevel)
+            : { requiredSeams: 3, patternIndices: [0, 1, 2] };
+          if (completedSeamsCount >= levelCfg.requiredSeams) {
             triggerLevelComplete();
           } else {
-            seamManager.nextPattern();
+            const nextIdx =
+              levelCfg.patternIndices[completedSeamsCount % levelCfg.patternIndices.length];
+            seamManager.selectPattern(nextIdx);
             if (scoringSystem) scoringSystem.startPattern(elapsedTime);
           }
         }
@@ -451,12 +457,31 @@
     collisionCount = 0;
     if (scoringSystem) scoringSystem.reset(0);
     if (hudScore) hudScore.textContent = "0";
+
+    const levelCfg = window.GameLevels
+      ? window.GameLevels.getLevelConfig(currentLevel)
+      : { id: 1, name: "Dawn Studio", difficulty: "easy", spoolCapacity: 120, patternIndices: [0, 1, 2] };
+
+    if (hudLevel) {
+      hudLevel.textContent = levelCfg.id + " – " + levelCfg.name;
+    }
+    if (inkBlotSystem) {
+      inkBlotSystem.setDifficulty(levelCfg.difficulty);
+    }
+    if (threadManager) {
+      threadManager.setDifficulty(levelCfg.difficulty);
+    }
     if (playerBobbin && threadManager) {
       playerBobbin.x = LOGICAL_WIDTH / 2;
       playerBobbin.y = LOGICAL_HEIGHT / 2;
       playerBobbin.threadCapacity = threadManager.maxCapacity;
     }
-    if (seamManager) seamManager.selectPattern(0);
+    if (seamManager) {
+      seamManager.selectPattern(levelCfg.patternIndices[0]);
+    }
+    if (hudWarning && levelCfg.objectiveText) {
+      hudWarning.textContent = levelCfg.objectiveText;
+    }
     if (pauseBtn) pauseBtn.textContent = "Pause";
     startLoop();
   }
