@@ -35,6 +35,13 @@
   let lastTimestamp = 0;
   let elapsedTime = 0;
 
+  const playerBobbin = typeof window.Bobbin === "function"
+    ? new window.Bobbin({
+        x: LOGICAL_WIDTH / 2,
+        y: LOGICAL_HEIGHT / 2,
+      })
+    : null;
+
   const howToPlayModal = document.getElementById("how-to-play-modal");
   const settingsModal = document.getElementById("settings-modal");
 
@@ -125,22 +132,30 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(34, 34, LOGICAL_WIDTH - 68, LOGICAL_HEIGHT - 68);
 
-    // State-based placeholder display (no gameplay yet)
-    ctx.fillStyle = "#574c43";
-    ctx.font = "600 24px 'Yu Mincho', Georgia, serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    let label = "Calligraphy Bobbin — Ready (" + currentState + ")";
-    if (currentState === GameState.PAUSED) {
-      label = "PAUSED";
-    } else if (currentState === GameState.LEVEL_COMPLETE) {
-      label = "LEVEL COMPLETE";
-    } else if (currentState === GameState.GAME_OVER) {
-      label = "GAME OVER";
+    // Render the wooden bobbin near the center
+    if (playerBobbin) {
+      playerBobbin.clampToBounds(LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      playerBobbin.render(ctx);
     }
 
-    ctx.fillText(label, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2);
+    // State-based overlay text (no gameplay yet)
+    if (currentState !== GameState.PLAYING) {
+      ctx.fillStyle = "#574c43";
+      ctx.font = "600 24px 'Yu Mincho', Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      let label = currentState;
+      if (currentState === GameState.PAUSED) {
+        label = "PAUSED";
+      } else if (currentState === GameState.LEVEL_COMPLETE) {
+        label = "LEVEL COMPLETE";
+      } else if (currentState === GameState.GAME_OVER) {
+        label = "GAME OVER";
+      }
+
+      ctx.fillText(label, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2 - 72);
+    }
   }
 
   function gameLoop(timestamp) {
