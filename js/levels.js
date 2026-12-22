@@ -17,6 +17,16 @@
       windInterval: 9.0,
       objectiveText: "Dawn Studio: Move with Arrows/WASD, unwind with SHIFT, wind with SPACE. Complete 3 beginner seams!",
     },
+    {
+      id: 2,
+      name: "Wind Corridor",
+      difficulty: "medium",
+      spoolCapacity: 100,
+      requiredSeams: 4,
+      patternIndices: [1, 2, 3, 4],
+      windInterval: 4.5,
+      objectiveText: "Wind Corridor: Stronger shifting winds! Complete 4 seams with limited thread.",
+    },
   ];
 
   function getLevelConfig(levelId) {

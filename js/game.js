@@ -23,6 +23,7 @@
   const hudTemp = document.getElementById("hud-temp");
   const hudWarning = document.getElementById("hud-warning");
   const hudLevel = document.getElementById("hud-level");
+  const hudTimer = document.getElementById("hud-timer");
 
   let score = 0;
 
@@ -73,7 +74,7 @@
                 ratio
               );
               score = scoringSystem.score;
-              scoringSystem.saveBestScore(1);
+              scoringSystem.saveBestScore(currentLevel);
             } else {
               score += points;
             }
@@ -223,6 +224,9 @@
       return;
     }
     elapsedTime += dt;
+    if (hudTimer) {
+      hudTimer.textContent = elapsedTime.toFixed(1) + "s";
+    }
 
     if (temperatureSystem) {
       temperatureSystem.update(dt);
@@ -479,8 +483,12 @@
     if (seamManager) {
       seamManager.selectPattern(levelCfg.patternIndices[0]);
     }
-    if (hudWarning && levelCfg.objectiveText) {
-      hudWarning.textContent = levelCfg.objectiveText;
+    if (windSystem && typeof levelCfg.windInterval === "number") {
+      windSystem.changeInterval = levelCfg.windInterval;
+      windSystem.timer = 0;
+    }
+    if (hudTimer) {
+      hudTimer.textContent = "0.0s";
     }
     if (pauseBtn) pauseBtn.textContent = "Pause";
     startLoop();
