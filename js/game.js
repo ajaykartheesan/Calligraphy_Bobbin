@@ -685,7 +685,8 @@
 
   if (levelsBtn && statusMessage) {
     levelsBtn.addEventListener("click", function () {
-      statusMessage.textContent = "Levels (5+ scrolls) will be unlocked in a later phase.";
+      statusMessage.textContent =
+        "Unlocked: Level 1 to " + unlockedLevel + " of 5. Click PLAY to begin.";
     });
   }
 
