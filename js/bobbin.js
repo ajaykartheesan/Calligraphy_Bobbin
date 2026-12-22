@@ -14,8 +14,45 @@
       this.width = typeof opts.width === "number" ? opts.width : 58;
       this.height = typeof opts.height === "number" ? opts.height : 74;
       this.rotation = typeof opts.rotation === "number" ? opts.rotation : 0;
-      this.speed = typeof opts.speed === "number" ? opts.speed : 220;
+      this.speed = typeof opts.speed === "number" ? opts.speed : 320;
+      this.acceleration = typeof opts.acceleration === "number" ? opts.acceleration : 1600;
+      this.vx = 0;
+      this.vy = 0;
       this.threadCapacity = typeof opts.threadCapacity === "number" ? opts.threadCapacity : 100;
+    }
+
+    update(dt, dirX, dirY, canvasWidth, canvasHeight) {
+      const hasInput = dirX !== 0 || dirY !== 0;
+
+      if (hasInput) {
+        const len = Math.hypot(dirX, dirY);
+        const nx = dirX / len;
+        const ny = dirY / len;
+
+        this.vx += nx * this.acceleration * dt;
+        this.vy += ny * this.acceleration * dt;
+
+        const currentSpeed = Math.hypot(this.vx, this.vy);
+        if (currentSpeed > this.speed) {
+          this.vx = (this.vx / currentSpeed) * this.speed;
+          this.vy = (this.vy / currentSpeed) * this.speed;
+        }
+      } else {
+        // Smoothly decelerate to a stop when controls are released
+        const decel = this.acceleration * 1.4 * dt;
+        const currentSpeed = Math.hypot(this.vx, this.vy);
+        if (currentSpeed <= decel) {
+          this.vx = 0;
+          this.vy = 0;
+        } else {
+          this.vx -= (this.vx / currentSpeed) * decel;
+          this.vy -= (this.vy / currentSpeed) * decel;
+        }
+      }
+
+      this.x += this.vx * dt;
+      this.y += this.vy * dt;
+      this.clampToBounds(canvasWidth, canvasHeight);
     }
 
     clampToBounds(canvasWidth, canvasHeight, padding) {

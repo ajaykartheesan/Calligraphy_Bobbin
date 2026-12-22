@@ -92,11 +92,54 @@
     }
   }
 
+  const keysPressed = new Set();
+  const pointerState = {
+    active: false,
+    x: LOGICAL_WIDTH / 2,
+    y: LOGICAL_HEIGHT / 2,
+  };
+
+  function toCanvasCoords(clientX, clientY) {
+    if (!gameCanvas) return { x: LOGICAL_WIDTH / 2, y: LOGICAL_HEIGHT / 2 };
+    const rect = gameCanvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) / rect.width) * LOGICAL_WIDTH,
+      y: ((clientY - rect.top) / rect.height) * LOGICAL_HEIGHT,
+    };
+  }
+
+  function getMovementDirection() {
+    let dx = 0;
+    let dy = 0;
+
+    if (keysPressed.has("ArrowLeft") || keysPressed.has("KeyA")) dx -= 1;
+    if (keysPressed.has("ArrowRight") || keysPressed.has("KeyD")) dx += 1;
+    if (keysPressed.has("ArrowUp") || keysPressed.has("KeyW")) dy -= 1;
+    if (keysPressed.has("ArrowDown") || keysPressed.has("KeyS")) dy += 1;
+
+    if (dx === 0 && dy === 0 && pointerState.active && playerBobbin) {
+      const toX = pointerState.x - playerBobbin.x;
+      const toY = pointerState.y - playerBobbin.y;
+      const dist = Math.hypot(toX, toY);
+      if (dist > 6) {
+        dx = toX / dist;
+        dy = toY / dist;
+      }
+    }
+
+    return { dx, dy };
+  }
+
   function update(dt) {
     if (currentState !== GameState.PLAYING) {
       return;
     }
     elapsedTime += dt;
+
+    if (playerBobbin) {
+      const dir = getMovementDirection();
+      playerBobbin.update(dt, dir.dx, dir.dy, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+    }
   }
 
   function render() {
@@ -242,6 +285,86 @@
 
   if (menuBtn) {
     menuBtn.addEventListener("click", returnToMenu);
+  }
+
+  // Keyboard controls (Arrow keys + WASD)
+  document.addEventListener("keydown", function (event) {
+    if (
+      event.code === "ArrowUp" ||
+      event.code === "ArrowDown" ||
+      event.code === "ArrowLeft" ||
+      event.code === "ArrowRight" ||
+      event.code === "KeyW" ||
+      event.code === "KeyA" ||
+      event.code === "KeyS" ||
+      event.code === "KeyD"
+    ) {
+      keysPressed.add(event.code);
+    }
+  });
+
+  document.addEventListener("keyup", function (event) {
+    keysPressed.delete(event.code);
+  });
+
+  window.addEventListener("blur", function () {
+    keysPressed.clear();
+    pointerState.active = false;
+  });
+
+  // Mouse controls
+  if (gameCanvas) {
+    gameCanvas.addEventListener("mousedown", function (event) {
+      const pos = toCanvasCoords(event.clientX, event.clientY);
+      pointerState.active = true;
+      pointerState.x = pos.x;
+      pointerState.y = pos.y;
+    });
+
+    gameCanvas.addEventListener("mousemove", function (event) {
+      if (!pointerState.active) return;
+      const pos = toCanvasCoords(event.clientX, event.clientY);
+      pointerState.x = pos.x;
+      pointerState.y = pos.y;
+    });
+
+    window.addEventListener("mouseup", function () {
+      pointerState.active = false;
+    });
+
+    // Touch controls for mobile devices
+    gameCanvas.addEventListener(
+      "touchstart",
+      function (event) {
+        if (event.touches.length === 0) return;
+        event.preventDefault();
+        const pos = toCanvasCoords(event.touches[0].clientX, event.touches[0].clientY);
+        pointerState.active = true;
+        pointerState.x = pos.x;
+        pointerState.y = pos.y;
+      },
+      { passive: false }
+    );
+
+    gameCanvas.addEventListener(
+      "touchmove",
+      function (event) {
+        if (event.touches.length === 0) return;
+        event.preventDefault();
+        const pos = toCanvasCoords(event.touches[0].clientX, event.touches[0].clientY);
+        pointerState.x = pos.x;
+        pointerState.y = pos.y;
+      },
+      { passive: false }
+    );
+
+    gameCanvas.addEventListener("touchend", function () {
+      pointerState.active = false;
+    });
+
+    gameCanvas.addEventListener("touchcancel", function () {
+      pointerState.active = false;
+    });
   }
 
   window.CalligraphyGame = {
