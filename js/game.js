@@ -13,6 +13,16 @@
   const settingsBtn = document.getElementById("settings-btn");
   const statusMessage = document.getElementById("status-message");
 
+  const mainMenu = document.querySelector(".scroll-frame");
+  const gameContainer = document.getElementById("game-container");
+  const gameCanvas = document.getElementById("game-canvas");
+  const pauseBtn = document.getElementById("pause-btn");
+  const menuBtn = document.getElementById("menu-btn");
+
+  const LOGICAL_WIDTH = 1200;
+  const LOGICAL_HEIGHT = 700;
+  let isPaused = false;
+
   const howToPlayModal = document.getElementById("how-to-play-modal");
   const settingsModal = document.getElementById("settings-modal");
 
@@ -63,10 +73,78 @@
     }
   }
 
-  if (playBtn && statusMessage) {
-    playBtn.addEventListener("click", function () {
-      statusMessage.textContent = "Gameplay coming soon — Phase 02 Main Menu ready.";
+  function renderCanvas() {
+    if (!gameCanvas) return;
+    const ctx = gameCanvas.getContext("2d");
+    if (!ctx) return;
+
+    // Ensure logical resolution
+    if (gameCanvas.width !== LOGICAL_WIDTH) gameCanvas.width = LOGICAL_WIDTH;
+    if (gameCanvas.height !== LOGICAL_HEIGHT) gameCanvas.height = LOGICAL_HEIGHT;
+
+    // Parchment background gradient
+    const bgGrad = ctx.createRadialGradient(
+      LOGICAL_WIDTH * 0.5,
+      LOGICAL_HEIGHT * 0.45,
+      80,
+      LOGICAL_WIDTH * 0.5,
+      LOGICAL_HEIGHT * 0.5,
+      LOGICAL_WIDTH * 0.75
+    );
+    bgGrad.addColorStop(0, "#f9f3e6");
+    bgGrad.addColorStop(0.65, "#f4ebd9");
+    bgGrad.addColorStop(1, "#e5d5b5");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+
+    // Traditional inner scroll border
+    ctx.strokeStyle = "#a67c52";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(24, 24, LOGICAL_WIDTH - 48, LOGICAL_HEIGHT - 48);
+
+    ctx.strokeStyle = "rgba(28, 25, 23, 0.18)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(34, 34, LOGICAL_WIDTH - 68, LOGICAL_HEIGHT - 68);
+
+    // Placeholder center text (no gameplay yet)
+    ctx.fillStyle = "#574c43";
+    ctx.font = "600 24px 'Yu Mincho', Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      isPaused ? "PAUSED" : "Calligraphy Bobbin — Canvas Ready (1200 × 700)",
+      LOGICAL_WIDTH / 2,
+      LOGICAL_HEIGHT / 2
+    );
+  }
+
+  function showGameScreen() {
+    if (mainMenu) mainMenu.hidden = true;
+    if (gameContainer) gameContainer.hidden = false;
+    isPaused = false;
+    if (pauseBtn) pauseBtn.textContent = "Pause";
+    renderCanvas();
+  }
+
+  function showMainMenu() {
+    if (gameContainer) gameContainer.hidden = true;
+    if (mainMenu) mainMenu.hidden = false;
+  }
+
+  if (playBtn) {
+    playBtn.addEventListener("click", showGameScreen);
+  }
+
+  if (pauseBtn) {
+    pauseBtn.addEventListener("click", function () {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+      renderCanvas();
     });
+  }
+
+  if (menuBtn) {
+    menuBtn.addEventListener("click", showMainMenu);
   }
 
   if (levelsBtn && statusMessage) {
