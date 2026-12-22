@@ -18,6 +18,7 @@
   const gameCanvas = document.getElementById("game-canvas");
   const pauseBtn = document.getElementById("pause-btn");
   const menuBtn = document.getElementById("menu-btn");
+  const hudThread = document.getElementById("hud-thread");
 
   const LOGICAL_WIDTH = 1200;
   const LOGICAL_HEIGHT = 700;
@@ -41,6 +42,11 @@
         y: LOGICAL_HEIGHT / 2,
       })
     : null;
+
+  const threadManager =
+    playerBobbin && typeof window.ThreadManager === "function"
+      ? new window.ThreadManager(playerBobbin)
+      : null;
 
   const howToPlayModal = document.getElementById("how-to-play-modal");
   const settingsModal = document.getElementById("settings-modal");
@@ -139,6 +145,16 @@
     if (playerBobbin) {
       const dir = getMovementDirection();
       playerBobbin.update(dt, dir.dx, dir.dy, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+
+      if (threadManager) {
+        const windPressed = keysPressed.has("Space");
+        const unwindPressed = keysPressed.has("ShiftLeft") || keysPressed.has("ShiftRight");
+        threadManager.update(dt, windPressed, unwindPressed);
+      }
+
+      if (hudThread) {
+        hudThread.textContent = Math.round(playerBobbin.threadCapacity) + "%";
+      }
     }
   }
 
@@ -175,7 +191,10 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(34, 34, LOGICAL_WIDTH - 68, LOGICAL_HEIGHT - 68);
 
-    // Render the wooden bobbin near the center
+    // Render unwound thread and the wooden bobbin
+    if (threadManager) {
+      threadManager.render(ctx);
+    }
     if (playerBobbin) {
       playerBobbin.clampToBounds(LOGICAL_WIDTH, LOGICAL_HEIGHT);
       playerBobbin.render(ctx);
@@ -297,8 +316,14 @@
       event.code === "KeyW" ||
       event.code === "KeyA" ||
       event.code === "KeyS" ||
-      event.code === "KeyD"
+      event.code === "KeyD" ||
+      event.code === "Space" ||
+      event.code === "ShiftLeft" ||
+      event.code === "ShiftRight"
     ) {
+      if (event.code === "Space" && currentState === GameState.PLAYING) {
+        event.preventDefault();
+      }
       keysPressed.add(event.code);
     }
   });
