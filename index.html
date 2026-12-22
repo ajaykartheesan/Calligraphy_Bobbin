@@ -121,6 +121,14 @@
             <span class="toggle-slider"></span>
           </label>
         </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <label for="volume-slider" class="setting-label">Volume</label>
+            <span class="setting-desc">Master audio level</span>
+          </div>
+          <input id="volume-slider" type="range" min="0" max="100" value="60" aria-label="Master Volume" />
+        </div>
       </div>
       <div class="modal-footer">
         <button class="ink-button ink-button--sm" type="button" data-close-modal="settings-modal">Done</button>
@@ -180,6 +188,7 @@
   <script src="js/temperature.js"></script>
   <script src="js/scoring.js"></script>
   <script src="js/levels.js"></script>
+  <script src="js/audio.js"></script>
   <script src="js/collision.js"></script>
   <script src="js/game.js"></script>
 </body>

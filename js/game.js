@@ -88,6 +88,7 @@
       ? new window.CollisionSystem({
           onPenalty: function (points) {
             collisionCount += 1;
+            if (audioManager) audioManager.playCollision();
             if (scoringSystem) {
               scoringSystem.applyPenalty(points);
               score = scoringSystem.score;
@@ -136,6 +137,10 @@
 
   const soundToggle = document.getElementById("sound-toggle");
   const musicToggle = document.getElementById("music-toggle");
+  const volumeSlider = document.getElementById("volume-slider");
+
+  const audioManager =
+    typeof window.AudioManager === "function" ? new window.AudioManager() : null;
 
   const SETTINGS_KEY = "calligraphy_bobbin_settings";
 
@@ -260,6 +265,7 @@
       if (seamManager) {
         seamManager.update(dt, playerBobbin);
         if (seamManager.completed && seamManager.feedbackTimer === 0) {
+          if (audioManager) audioManager.playSeamComplete();
           completedSeamsCount += 1;
           const levelCfg = window.GameLevels
             ? window.GameLevels.getLevelConfig(currentLevel)
@@ -431,6 +437,7 @@
 
   function triggerLevelComplete() {
     currentState = GameState.LEVEL_COMPLETE;
+    if (audioManager) audioManager.playVictory();
     if (currentLevel >= unlockedLevel && currentLevel < 5) {
       unlockedLevel = currentLevel + 1;
       saveProgress();
@@ -451,6 +458,7 @@
 
   function triggerGameOver(reason) {
     currentState = GameState.GAME_OVER;
+    if (audioManager) audioManager.playGameOver();
     if (goReason) goReason.textContent = reason || "Your ink thread has been lost.";
     if (goScore) goScore.textContent = String(score);
     if (goSeams) goSeams.textContent = String(completedSeamsCount);
@@ -503,6 +511,7 @@
       hudTimer.textContent = "0.0s";
     }
     if (pauseBtn) pauseBtn.textContent = "Pause";
+    if (audioManager) audioManager.startMusic();
     startLoop();
   }
 
@@ -522,6 +531,7 @@
     elapsedTime = 0;
     currentState = GameState.PLAYING;
     if (pauseBtn) pauseBtn.textContent = "Pause";
+    if (audioManager) audioManager.startMusic();
     startLoop();
   }
 
@@ -715,11 +725,27 @@
   });
 
   if (soundToggle) {
-    soundToggle.addEventListener("change", saveSettings);
+    soundToggle.addEventListener("change", function () {
+      if (audioManager) audioManager.soundEnabled = soundToggle.checked;
+      saveSettings();
+    });
   }
 
   if (musicToggle) {
-    musicToggle.addEventListener("change", saveSettings);
+    musicToggle.addEventListener("change", function () {
+      if (audioManager) {
+        audioManager.musicEnabled = musicToggle.checked;
+        if (musicToggle.checked) audioManager.startMusic();
+        else audioManager.stopMusic();
+      }
+      saveSettings();
+    });
+  }
+
+  if (volumeSlider) {
+    volumeSlider.addEventListener("input", function () {
+      if (audioManager) audioManager.volume = Number(volumeSlider.value) / 100;
+    });
   }
 
   loadSettings();
