@@ -21,7 +21,19 @@
 
   const LOGICAL_WIDTH = 1200;
   const LOGICAL_HEIGHT = 700;
-  let isPaused = false;
+
+  const GameState = Object.freeze({
+    MENU: "MENU",
+    PLAYING: "PLAYING",
+    PAUSED: "PAUSED",
+    LEVEL_COMPLETE: "LEVEL_COMPLETE",
+    GAME_OVER: "GAME_OVER",
+  });
+
+  let currentState = GameState.MENU;
+  let animationFrameId = null;
+  let lastTimestamp = 0;
+  let elapsedTime = 0;
 
   const howToPlayModal = document.getElementById("how-to-play-modal");
   const settingsModal = document.getElementById("settings-modal");
@@ -73,7 +85,14 @@
     }
   }
 
-  function renderCanvas() {
+  function update(dt) {
+    if (currentState !== GameState.PLAYING) {
+      return;
+    }
+    elapsedTime += dt;
+  }
+
+  function render() {
     if (!gameCanvas) return;
     const ctx = gameCanvas.getContext("2d");
     if (!ctx) return;
@@ -106,46 +125,126 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(34, 34, LOGICAL_WIDTH - 68, LOGICAL_HEIGHT - 68);
 
-    // Placeholder center text (no gameplay yet)
+    // State-based placeholder display (no gameplay yet)
     ctx.fillStyle = "#574c43";
     ctx.font = "600 24px 'Yu Mincho', Georgia, serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(
-      isPaused ? "PAUSED" : "Calligraphy Bobbin — Canvas Ready (1200 × 700)",
-      LOGICAL_WIDTH / 2,
-      LOGICAL_HEIGHT / 2
-    );
+
+    let label = "Calligraphy Bobbin — Ready (" + currentState + ")";
+    if (currentState === GameState.PAUSED) {
+      label = "PAUSED";
+    } else if (currentState === GameState.LEVEL_COMPLETE) {
+      label = "LEVEL COMPLETE";
+    } else if (currentState === GameState.GAME_OVER) {
+      label = "GAME OVER";
+    }
+
+    ctx.fillText(label, LOGICAL_WIDTH / 2, LOGICAL_HEIGHT / 2);
   }
 
-  function showGameScreen() {
+  function gameLoop(timestamp) {
+    if (!lastTimestamp) {
+      lastTimestamp = timestamp;
+    }
+    const rawDt = (timestamp - lastTimestamp) / 1000;
+    const dt = Math.min(rawDt, 0.1);
+    lastTimestamp = timestamp;
+
+    update(dt);
+    render();
+
+    if (currentState !== GameState.MENU) {
+      animationFrameId = requestAnimationFrame(gameLoop);
+    } else {
+      animationFrameId = null;
+    }
+  }
+
+  function startLoop() {
+    if (animationFrameId !== null) {
+      return;
+    }
+    lastTimestamp = 0;
+    animationFrameId = requestAnimationFrame(gameLoop);
+  }
+
+  function stopLoop() {
+    if (animationFrameId !== null) {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+    }
+  }
+
+  function startGame() {
     if (mainMenu) mainMenu.hidden = true;
     if (gameContainer) gameContainer.hidden = false;
-    isPaused = false;
+    currentState = GameState.PLAYING;
+    elapsedTime = 0;
     if (pauseBtn) pauseBtn.textContent = "Pause";
-    renderCanvas();
+    startLoop();
   }
 
-  function showMainMenu() {
+  function pauseGame() {
+    if (currentState !== GameState.PLAYING) return;
+    currentState = GameState.PAUSED;
+    if (pauseBtn) pauseBtn.textContent = "Resume";
+  }
+
+  function resumeGame() {
+    if (currentState !== GameState.PAUSED) return;
+    currentState = GameState.PLAYING;
+    if (pauseBtn) pauseBtn.textContent = "Pause";
+  }
+
+  function restartGame() {
+    elapsedTime = 0;
+    currentState = GameState.PLAYING;
+    if (pauseBtn) pauseBtn.textContent = "Pause";
+    startLoop();
+  }
+
+  function returnToMenu() {
+    stopLoop();
+    currentState = GameState.MENU;
     if (gameContainer) gameContainer.hidden = true;
     if (mainMenu) mainMenu.hidden = false;
   }
 
   if (playBtn) {
-    playBtn.addEventListener("click", showGameScreen);
+    playBtn.addEventListener("click", startGame);
   }
 
   if (pauseBtn) {
     pauseBtn.addEventListener("click", function () {
-      isPaused = !isPaused;
-      pauseBtn.textContent = isPaused ? "Resume" : "Pause";
-      renderCanvas();
+      if (currentState === GameState.PLAYING) {
+        pauseGame();
+      } else if (currentState === GameState.PAUSED) {
+        resumeGame();
+      }
     });
   }
 
   if (menuBtn) {
-    menuBtn.addEventListener("click", showMainMenu);
+    menuBtn.addEventListener("click", returnToMenu);
   }
+
+  window.CalligraphyGame = {
+    GameState: GameState,
+    getState: function () {
+      return currentState;
+    },
+    setState: function (nextState) {
+      if (Object.values(GameState).includes(nextState)) {
+        currentState = nextState;
+      }
+    },
+    startGame: startGame,
+    pauseGame: pauseGame,
+    resumeGame: resumeGame,
+    restartGame: restartGame,
+    returnToMenu: returnToMenu,
+  };
 
   if (levelsBtn && statusMessage) {
     levelsBtn.addEventListener("click", function () {
