@@ -487,6 +487,10 @@
       windSystem.changeInterval = levelCfg.windInterval;
       windSystem.timer = 0;
     }
+    if (temperatureSystem) {
+      temperatureSystem.cycleSpeed =
+        typeof levelCfg.tempCycleSpeed === "number" ? levelCfg.tempCycleSpeed : 0.22;
+    }
     if (hudTimer) {
       hudTimer.textContent = "0.0s";
     }

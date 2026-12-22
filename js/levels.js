@@ -37,6 +37,17 @@
       windInterval: 4.0,
       objectiveText: "Ink Blot Chamber: Dodge 5 fast ink blots! Complete all 5 seams with 80 thread.",
     },
+    {
+      id: 4,
+      name: "Thermal Workshop",
+      difficulty: "hard",
+      spoolCapacity: 80,
+      requiredSeams: 5,
+      patternIndices: [2, 3, 4, 1, 0],
+      windInterval: 3.5,
+      tempCycleSpeed: 0.45,
+      objectiveText: "Thermal Workshop: Rapid heat & cold cycles! Manage loose/tight thread across 5 seams.",
+    },
   ];
 
   function getLevelConfig(levelId) {
