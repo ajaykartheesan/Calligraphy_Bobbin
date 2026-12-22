@@ -1,12 +1,13 @@
 /* ==========================================================================
    G1057 – Calligraphy Bobbin
+   Phase 02: Main Menu & Game UI Design
    Traditional Japanese Calligraphy & Parchment-Inspired Stylesheet
    ========================================================================== */
 
 :root {
   --parchment-bg: #f4ebd9;
   --parchment-edge: #e5d5b5;
-  --parchment-shadow: rgba(44, 34, 24, 0.18);
+  --parchment-shadow: rgba(44, 34, 24, 0.2);
   --sumi-ink: #1c1917;
   --sumi-muted: #574c43;
   --vermilion: #b83227;
@@ -37,7 +38,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(0.75rem, 3vw, 2.5rem);
   line-height: 1.6;
 }
 
@@ -55,21 +56,44 @@ body {
 /* Inner washi / parchment sheet */
 .parchment-sheet {
   position: relative;
+  overflow: hidden;
   background-color: var(--parchment-bg);
   background-image:
-    radial-gradient(ellipse at top left, rgba(255, 250, 240, 0.7), transparent 60%),
+    radial-gradient(ellipse at top left, rgba(255, 250, 240, 0.72), transparent 60%),
     radial-gradient(ellipse at bottom right, var(--parchment-edge), transparent 70%);
   border: 2px solid var(--gold-accent);
-  padding: clamp(1.5rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem);
+  padding: clamp(1.25rem, 4.5vw, 3rem) clamp(1.25rem, 4vw, 3rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: min(520px, 82vh);
+  min-height: min(580px, 86vh);
   box-shadow: inset 0 0 36px var(--parchment-shadow);
+}
+
+/* Ink-brush corner flourishes */
+.ink-flourish {
+  position: absolute;
+  width: clamp(64px, 14vw, 108px);
+  height: clamp(64px, 14vw, 108px);
+  color: var(--sumi-ink);
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.ink-flourish--tl {
+  top: 8px;
+  left: 8px;
+}
+
+.ink-flourish--br {
+  bottom: 8px;
+  right: 8px;
 }
 
 /* Header with project code and hanko seal */
 .title-header {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -100,32 +124,34 @@ body {
 
 /* Main title content */
 .title-content {
+  position: relative;
+  z-index: 1;
   text-align: center;
   margin: auto 0;
-  padding: 1.5rem 0;
+  padding: 1.25rem 0;
 }
 
 .subtitle {
-  font-size: clamp(0.8rem, 2vw, 0.95rem);
+  font-size: clamp(0.75rem, 2vw, 0.95rem);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--sumi-muted);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.65rem;
 }
 
 .game-title {
-  font-size: clamp(2.1rem, 6vw, 3.5rem);
+  font-size: clamp(1.85rem, 5.5vw, 3.1rem);
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   line-height: 1.15;
   color: var(--sumi-ink);
 }
 
 /* Brushstroke divider */
 .brush-divider {
-  width: min(220px, 60%);
+  width: min(240px, 65%);
   height: 3px;
-  margin: 1.25rem auto;
+  margin: 1.15rem auto 1.6rem;
   background: linear-gradient(
     90deg,
     transparent 0%,
@@ -137,70 +163,278 @@ body {
   opacity: 0.8;
 }
 
-.description {
-  max-width: 44ch;
-  margin: 0 auto 2rem;
-  font-size: clamp(0.95rem, 2.2vw, 1.05rem);
-  color: var(--sumi-muted);
+.brush-divider--sm {
+  width: 100%;
+  margin: 0.75rem 0 1.15rem;
+  opacity: 0.45;
 }
 
-/* Action button */
-.actions {
+/* Menu Navigation */
+.menu-nav {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
 }
 
 .ink-button {
+  position: relative;
+  width: 100%;
   font-family: inherit;
-  font-size: 1.05rem;
-  letter-spacing: 0.14em;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--parchment-bg);
-  background-color: var(--sumi-ink);
+  color: var(--sumi-ink);
+  background-color: transparent;
   border: 2px solid var(--sumi-ink);
-  padding: 0.85rem 2.75rem;
+  padding: 0.8rem 1.5rem;
   border-radius: 3px;
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease,
+    transform 0.18s ease,
+    box-shadow 0.22s ease;
+}
+
+.ink-button--primary {
+  color: var(--parchment-bg);
+  background-color: var(--sumi-ink);
+}
+
+.ink-button--sm {
+  width: auto;
+  min-width: 120px;
+  padding: 0.6rem 1.5rem;
+  font-size: 0.88rem;
 }
 
 .ink-button:hover,
 .ink-button:focus-visible {
   background-color: var(--vermilion);
   border-color: var(--vermilion);
+  color: var(--parchment-bg);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(184, 50, 39, 0.24);
   outline: none;
 }
 
 .ink-button:active {
-  transform: translateY(1px);
+  transform: translateY(0);
+  box-shadow: none;
 }
 
 .status-message {
   min-height: 1.5rem;
-  margin-top: 1rem;
+  margin-top: 1.1rem;
   font-size: 0.9rem;
   color: var(--vermilion-dark);
 }
 
 /* Footer */
 .title-footer {
+  position: relative;
+  z-index: 1;
   text-align: center;
   font-size: 0.8rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--sumi-muted);
   border-top: 1px solid rgba(166, 124, 82, 0.35);
-  padding-top: 0.9rem;
+  padding-top: 0.85rem;
+}
+
+/* ==========================================================================
+   Modal Popups (How to Play & Settings)
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: rgba(20, 16, 12, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-parchment {
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--parchment-bg);
+  background-image: radial-gradient(ellipse at top left, rgba(255, 250, 240, 0.75), transparent 65%);
+  border: 2px solid var(--gold-accent);
+  border-radius: 4px;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5), inset 0 0 24px var(--parchment-shadow);
+  animation: popIn 0.22s ease-out;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.modal-header h2 {
+  font-size: 1.4rem;
+  letter-spacing: 0.06em;
+  color: var(--sumi-ink);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--sumi-muted);
+  cursor: pointer;
+  padding: 0.15rem 0.4rem;
+  transition: color 0.15s ease;
+}
+
+.modal-close:hover,
+.modal-close:focus-visible {
+  color: var(--vermilion);
+  outline: none;
+}
+
+.modal-body {
+  font-size: 0.96rem;
+  color: var(--sumi-ink);
+}
+
+.info-list {
+  margin-top: 0.9rem;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  color: var(--sumi-muted);
+}
+
+.modal-footer {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Settings Toggles */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid rgba(166, 124, 82, 0.25);
+}
+
+.setting-row:last-child {
+  border-bottom: none;
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.setting-label {
+  font-weight: 600;
+  color: var(--sumi-ink);
+  cursor: pointer;
+}
+
+.setting-desc {
+  font-size: 0.82rem;
+  color: var(--sumi-muted);
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background-color: #cfc0a8;
+  border: 1px solid var(--gold-accent);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.toggle-slider::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  background-color: var(--sumi-ink);
+  border-radius: 50%;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background-color: var(--vermilion);
+  border-color: var(--vermilion-dark);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(22px);
+  background-color: var(--parchment-bg);
+}
+
+.toggle-switch input:focus-visible + .toggle-slider {
+  outline: 2px solid var(--sumi-ink);
+  outline-offset: 2px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* Mobile adjustments */
 @media (max-width: 480px) {
   .parchment-sheet {
-    min-height: 75vh;
+    min-height: 82vh;
   }
 
-  .ink-button {
-    width: 100%;
-    max-width: 260px;
+  .menu-nav {
+    max-width: 100%;
   }
 }

@@ -7,8 +7,18 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <main class="scroll-frame" aria-label="Game Title Screen">
+  <main class="scroll-frame" aria-label="Main Menu">
     <div class="parchment-sheet">
+      <!-- Subtle SVG ink-brush corner decorations -->
+      <svg class="ink-flourish ink-flourish--tl" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M12 96 C18 52, 42 24, 98 14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+        <path d="M24 106 C30 68, 52 40, 106 28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55" />
+      </svg>
+      <svg class="ink-flourish ink-flourish--br" viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M108 24 C102 68, 78 96, 22 106" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+        <path d="M96 14 C90 52, 68 80, 14 92" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.55" />
+      </svg>
+
       <header class="title-header">
         <span class="project-code">G1057</span>
         <div class="hanko-seal" aria-hidden="true">書</div>
@@ -16,26 +26,85 @@
 
       <section class="title-content">
         <p class="subtitle">A Traditional Ink &amp; Thread Journey</p>
-        <h1 class="game-title">Calligraphy Bobbin</h1>
+        <h1 class="game-title">CALLIGRAPHY BOBBIN</h1>
         <div class="brush-divider" aria-hidden="true"></div>
-        <p class="description">
-          Prepare your brush and steady your hand. Five levels of ink, parchment, and precision await.
-        </p>
 
-        <div class="actions">
-          <button id="start-btn" class="ink-button" type="button">
-            Begin
-          </button>
-        </div>
+        <nav class="menu-nav" aria-label="Primary Menu">
+          <button id="play-btn" class="ink-button ink-button--primary" type="button">PLAY</button>
+          <button id="how-to-play-btn" class="ink-button" type="button">HOW TO PLAY</button>
+          <button id="levels-btn" class="ink-button" type="button">LEVELS</button>
+          <button id="settings-btn" class="ink-button" type="button">SETTINGS</button>
+        </nav>
 
         <p id="status-message" class="status-message" aria-live="polite"></p>
       </section>
 
       <footer class="title-footer">
-        <span>Phase 1 &middot; Foundation</span>
+        <span>Phase 02 &middot; Main Menu &amp; UI</span>
       </footer>
     </div>
   </main>
+
+  <!-- How to Play Modal -->
+  <div id="how-to-play-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="how-to-play-title" hidden>
+    <div class="modal-parchment">
+      <div class="modal-header">
+        <h2 id="how-to-play-title">How to Play</h2>
+        <button class="modal-close" type="button" data-close-modal="how-to-play-modal" aria-label="Close How to Play">&times;</button>
+      </div>
+      <div class="brush-divider brush-divider--sm" aria-hidden="true"></div>
+      <div class="modal-body">
+        <p>
+          Guide the calligraphy bobbin across delicate washi scrolls, weaving continuous ink strokes with precision and balance.
+        </p>
+        <ul class="info-list">
+          <li><strong>Trace the Path:</strong> Follow the traditional brush guides without breaking your ink flow.</li>
+          <li><strong>Steady Rhythm:</strong> Manage momentum as you turn corners and cross parchment seams.</li>
+          <li><strong>Five Scrolls:</strong> Master at least 5 handcrafted levels of increasing complexity.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button class="ink-button ink-button--sm" type="button" data-close-modal="how-to-play-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="modal-parchment">
+      <div class="modal-header">
+        <h2 id="settings-title">Settings</h2>
+        <button class="modal-close" type="button" data-close-modal="settings-modal" aria-label="Close Settings">&times;</button>
+      </div>
+      <div class="brush-divider brush-divider--sm" aria-hidden="true"></div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <div class="setting-info">
+            <label for="sound-toggle" class="setting-label">Sound Effects</label>
+            <span class="setting-desc">Brush strokes and UI chimes</span>
+          </div>
+          <label class="toggle-switch">
+            <input id="sound-toggle" type="checkbox" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <label for="music-toggle" class="setting-label">Music</label>
+            <span class="setting-desc">Ambient koto and shakuhachi</span>
+          </div>
+          <label class="toggle-switch">
+            <input id="music-toggle" type="checkbox" checked />
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="ink-button ink-button--sm" type="button" data-close-modal="settings-modal">Done</button>
+      </div>
+    </div>
+  </div>
 
   <script src="js/game.js"></script>
 </body>
