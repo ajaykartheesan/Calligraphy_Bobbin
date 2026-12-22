@@ -27,6 +27,16 @@
       windInterval: 4.5,
       objectiveText: "Wind Corridor: Stronger shifting winds! Complete 4 seams with limited thread.",
     },
+    {
+      id: 3,
+      name: "Ink Blot Chamber",
+      difficulty: "hard",
+      spoolCapacity: 80,
+      requiredSeams: 5,
+      patternIndices: [0, 1, 2, 3, 4],
+      windInterval: 4.0,
+      objectiveText: "Ink Blot Chamber: Dodge 5 fast ink blots! Complete all 5 seams with 80 thread.",
+    },
   ];
 
   function getLevelConfig(levelId) {
