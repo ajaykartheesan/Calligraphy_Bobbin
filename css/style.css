@@ -1,0 +1,206 @@
+/* ==========================================================================
+   G1057 – Calligraphy Bobbin
+   Traditional Japanese Calligraphy & Parchment-Inspired Stylesheet
+   ========================================================================== */
+
+:root {
+  --parchment-bg: #f4ebd9;
+  --parchment-edge: #e5d5b5;
+  --parchment-shadow: rgba(44, 34, 24, 0.18);
+  --sumi-ink: #1c1917;
+  --sumi-muted: #574c43;
+  --vermilion: #b83227;
+  --vermilion-dark: #94241b;
+  --gold-accent: #a67c52;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", "Georgia", "Times New Roman", serif;
+  color: var(--sumi-ink);
+  background-color: #2b241d;
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(244, 235, 217, 0.08), transparent 65%),
+    linear-gradient(135deg, #241e18 0%, #332a22 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  line-height: 1.6;
+}
+
+/* Outer scroll frame */
+.scroll-frame {
+  width: 100%;
+  max-width: 720px;
+  padding: clamp(0.5rem, 1.5vw, 1rem);
+  background: linear-gradient(180deg, #3d3126 0%, #2a2119 100%);
+  border: 1px solid rgba(166, 124, 82, 0.35);
+  border-radius: 6px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* Inner washi / parchment sheet */
+.parchment-sheet {
+  position: relative;
+  background-color: var(--parchment-bg);
+  background-image:
+    radial-gradient(ellipse at top left, rgba(255, 250, 240, 0.7), transparent 60%),
+    radial-gradient(ellipse at bottom right, var(--parchment-edge), transparent 70%);
+  border: 2px solid var(--gold-accent);
+  padding: clamp(1.5rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: min(520px, 82vh);
+  box-shadow: inset 0 0 36px var(--parchment-shadow);
+}
+
+/* Header with project code and hanko seal */
+.title-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.project-code {
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sumi-muted);
+}
+
+.hanko-seal {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--vermilion);
+  color: var(--vermilion);
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  border-radius: 3px;
+  transform: rotate(-3deg);
+  user-select: none;
+  opacity: 0.9;
+}
+
+/* Main title content */
+.title-content {
+  text-align: center;
+  margin: auto 0;
+  padding: 1.5rem 0;
+}
+
+.subtitle {
+  font-size: clamp(0.8rem, 2vw, 0.95rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sumi-muted);
+  margin-bottom: 0.75rem;
+}
+
+.game-title {
+  font-size: clamp(2.1rem, 6vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: var(--sumi-ink);
+}
+
+/* Brushstroke divider */
+.brush-divider {
+  width: min(220px, 60%);
+  height: 3px;
+  margin: 1.25rem auto;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--sumi-ink) 20%,
+    var(--sumi-ink) 80%,
+    transparent 100%
+  );
+  border-radius: 999px;
+  opacity: 0.8;
+}
+
+.description {
+  max-width: 44ch;
+  margin: 0 auto 2rem;
+  font-size: clamp(0.95rem, 2.2vw, 1.05rem);
+  color: var(--sumi-muted);
+}
+
+/* Action button */
+.actions {
+  display: flex;
+  justify-content: center;
+}
+
+.ink-button {
+  font-family: inherit;
+  font-size: 1.05rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--parchment-bg);
+  background-color: var(--sumi-ink);
+  border: 2px solid var(--sumi-ink);
+  padding: 0.85rem 2.75rem;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.ink-button:hover,
+.ink-button:focus-visible {
+  background-color: var(--vermilion);
+  border-color: var(--vermilion);
+  outline: none;
+}
+
+.ink-button:active {
+  transform: translateY(1px);
+}
+
+.status-message {
+  min-height: 1.5rem;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--vermilion-dark);
+}
+
+/* Footer */
+.title-footer {
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sumi-muted);
+  border-top: 1px solid rgba(166, 124, 82, 0.35);
+  padding-top: 0.9rem;
+}
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+  .parchment-sheet {
+    min-height: 75vh;
+  }
+
+  .ink-button {
+    width: 100%;
+    max-width: 260px;
+  }
+}
