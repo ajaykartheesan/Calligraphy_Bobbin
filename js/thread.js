@@ -20,11 +20,12 @@
       this.isUnwinding = false;
     }
 
-    update(dt, windPressed, unwindPressed, windX, windY) {
+    update(dt, windPressed, unwindPressed, windX, windY, expansionFactor) {
       if (!this.bobbin) return;
 
       this.windX = typeof windX === "number" ? windX : 0;
       this.windY = typeof windY === "number" ? windY : 0;
+      this.expansionFactor = typeof expansionFactor === "number" ? expansionFactor : 1.0;
 
       this.isWinding = false;
       this.isUnwinding = false;
@@ -50,7 +51,7 @@
       }
 
       const usedRatio = 1 - this.bobbin.threadCapacity / this.maxCapacity;
-      const targetLength = usedRatio * this.maxUnwoundLength;
+      const targetLength = usedRatio * this.maxUnwoundLength * this.expansionFactor;
       this.unwoundLength += (targetLength - this.unwoundLength) * Math.min(1, dt * 10);
       this.wavePhase += dt * (this.isWinding || this.isUnwinding ? 7 : 2.5);
     }

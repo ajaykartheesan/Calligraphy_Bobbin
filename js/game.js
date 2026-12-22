@@ -20,6 +20,7 @@
   const menuBtn = document.getElementById("menu-btn");
   const hudThread = document.getElementById("hud-thread");
   const hudScore = document.getElementById("hud-score");
+  const hudTemp = document.getElementById("hud-temp");
   const hudWarning = document.getElementById("hud-warning");
 
   let score = 0;
@@ -79,6 +80,9 @@
     typeof window.InkBlotSystem === "function"
       ? new window.InkBlotSystem({ difficulty: "medium" })
       : null;
+
+  const temperatureSystem =
+    typeof window.TemperatureSystem === "function" ? new window.TemperatureSystem() : null;
 
   const howToPlayModal = document.getElementById("how-to-play-modal");
   const settingsModal = document.getElementById("settings-modal");
@@ -174,6 +178,13 @@
     }
     elapsedTime += dt;
 
+    if (temperatureSystem) {
+      temperatureSystem.update(dt);
+      if (hudTemp) {
+        hudTemp.textContent = temperatureSystem.getHudLabel();
+      }
+    }
+
     if (windSystem) {
       windSystem.update(dt);
     }
@@ -187,7 +198,8 @@
         const unwindPressed = keysPressed.has("ShiftLeft") || keysPressed.has("ShiftRight");
         const wx = windSystem ? windSystem.windX : 0;
         const wy = windSystem ? windSystem.windY : 0;
-        threadManager.update(dt, windPressed, unwindPressed, wx, wy);
+        const exp = temperatureSystem ? temperatureSystem.expansionFactor : 1.0;
+        threadManager.update(dt, windPressed, unwindPressed, wx, wy, exp);
       }
 
       if (hudThread) {
@@ -215,7 +227,9 @@
           inkBlotSystem
         );
         if (hudWarning) {
-          hudWarning.textContent = collisionSystem.warningText;
+          hudWarning.textContent =
+            collisionSystem.warningText ||
+            (temperatureSystem ? temperatureSystem.warningText : "");
         }
       }
     }
