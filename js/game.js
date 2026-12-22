@@ -75,6 +75,11 @@
         })
       : null;
 
+  const inkBlotSystem =
+    typeof window.InkBlotSystem === "function"
+      ? new window.InkBlotSystem({ difficulty: "medium" })
+      : null;
+
   const howToPlayModal = document.getElementById("how-to-play-modal");
   const settingsModal = document.getElementById("settings-modal");
 
@@ -196,8 +201,19 @@
         }
       }
 
+      if (inkBlotSystem) {
+        inkBlotSystem.update(dt, playerBobbin, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      }
+
       if (collisionSystem) {
-        collisionSystem.update(dt, playerBobbin, threadManager, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+        collisionSystem.update(
+          dt,
+          playerBobbin,
+          threadManager,
+          LOGICAL_WIDTH,
+          LOGICAL_HEIGHT,
+          inkBlotSystem
+        );
         if (hudWarning) {
           hudWarning.textContent = collisionSystem.warningText;
         }
@@ -244,6 +260,9 @@
     }
     if (collisionSystem) {
       collisionSystem.render(ctx);
+    }
+    if (inkBlotSystem) {
+      inkBlotSystem.render(ctx);
     }
     if (windSystem) {
       windSystem.render(ctx, LOGICAL_WIDTH);

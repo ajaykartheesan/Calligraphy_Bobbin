@@ -22,7 +22,7 @@
       ];
     }
 
-    update(dt, bobbin, threadManager, canvasWidth, canvasHeight) {
+    update(dt, bobbin, threadManager, canvasWidth, canvasHeight, inkBlotSystem) {
       if (this.penaltyCooldown > 0) {
         this.penaltyCooldown = Math.max(0, this.penaltyCooldown - dt);
       }
@@ -101,6 +101,18 @@
             tipY <= obs.y + obs.height
           ) {
             this._triggerCollision("Thread snagged on " + obs.label + "!", 5);
+            break;
+          }
+        }
+      }
+
+      // 4. Bobbin & thread vs moving ink blots
+      if (inkBlotSystem && Array.isArray(inkBlotSystem.blots)) {
+        const bobbinRadius = Math.min(bobbin.width, bobbin.height) * 0.42;
+        for (let i = 0; i < inkBlotSystem.blots.length; i++) {
+          const blot = inkBlotSystem.blots[i];
+          if (Math.hypot(bobbin.x - blot.x, bobbin.y - blot.y) < bobbinRadius + blot.radius) {
+            this._triggerCollision("Ink blot splash! -15 pts", 15);
             break;
           }
         }
