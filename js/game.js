@@ -85,6 +85,7 @@
     typeof window.CollisionSystem === "function"
       ? new window.CollisionSystem({
           onPenalty: function (points) {
+            collisionCount += 1;
             if (scoringSystem) {
               scoringSystem.applyPenalty(points);
               score = scoringSystem.score;
@@ -92,6 +93,9 @@
               score = Math.max(0, score - points);
             }
             if (hudScore) hudScore.textContent = String(score);
+            if (collisionCount >= 5 && currentState === GameState.PLAYING) {
+              triggerGameOver("Too many collisions on the scroll.");
+            }
           },
         })
       : null;
@@ -106,6 +110,27 @@
 
   const howToPlayModal = document.getElementById("how-to-play-modal");
   const settingsModal = document.getElementById("settings-modal");
+  const levelCompleteModal = document.getElementById("level-complete-modal");
+  const gameOverModal = document.getElementById("game-over-modal");
+
+  const lcScore = document.getElementById("lc-score");
+  const lcRating = document.getElementById("lc-rating");
+  const lcSeams = document.getElementById("lc-seams");
+  const lcContinueBtn = document.getElementById("lc-continue-btn");
+  const lcRetryBtn = document.getElementById("lc-retry-btn");
+  const lcMenuBtn = document.getElementById("lc-menu-btn");
+
+  const goReason = document.getElementById("go-reason");
+  const goScore = document.getElementById("go-score");
+  const goSeams = document.getElementById("go-seams");
+  const goRetryBtn = document.getElementById("go-retry-btn");
+  const goMenuBtn = document.getElementById("go-menu-btn");
+
+  const PROGRESS_KEY = "calligraphy_bobbin_progress";
+  let currentLevel = 1;
+  let unlockedLevel = 1;
+  let completedSeamsCount = 0;
+  let collisionCount = 0;
 
   const soundToggle = document.getElementById("sound-toggle");
   const musicToggle = document.getElementById("music-toggle");
@@ -230,8 +255,13 @@
       if (seamManager) {
         seamManager.update(dt, playerBobbin);
         if (seamManager.completed && seamManager.feedbackTimer === 0) {
-          seamManager.nextPattern();
-          if (scoringSystem) scoringSystem.startPattern(elapsedTime);
+          completedSeamsCount += 1;
+          if (completedSeamsCount >= 5) {
+            triggerLevelComplete();
+          } else {
+            seamManager.nextPattern();
+            if (scoringSystem) scoringSystem.startPattern(elapsedTime);
+          }
         }
       }
 
@@ -367,14 +397,65 @@
     }
   }
 
+  function saveProgress() {
+    try {
+      localStorage.setItem(
+        PROGRESS_KEY,
+        JSON.stringify({ unlockedLevel: unlockedLevel })
+      );
+    } catch (_err) {
+      // Ignore storage errors
+    }
+  }
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY));
+      if (saved && typeof saved.unlockedLevel === "number") {
+        unlockedLevel = Math.max(1, saved.unlockedLevel);
+      }
+    } catch (_err) {
+      // Ignore storage errors
+    }
+  }
+
+  function triggerLevelComplete() {
+    currentState = GameState.LEVEL_COMPLETE;
+    if (currentLevel >= unlockedLevel) {
+      unlockedLevel = currentLevel + 1;
+      saveProgress();
+    }
+    if (lcScore) lcScore.textContent = String(score);
+    if (lcRating) lcRating.textContent = scoringSystem ? scoringSystem.getRating() : "Bronze";
+    if (lcSeams) lcSeams.textContent = String(completedSeamsCount);
+    openModal(levelCompleteModal);
+  }
+
+  function triggerGameOver(reason) {
+    currentState = GameState.GAME_OVER;
+    if (goReason) goReason.textContent = reason || "Your ink thread has been lost.";
+    if (goScore) goScore.textContent = String(score);
+    if (goSeams) goSeams.textContent = String(completedSeamsCount);
+    openModal(gameOverModal);
+  }
+
   function startGame() {
+    closeModal(levelCompleteModal);
+    closeModal(gameOverModal);
     if (mainMenu) mainMenu.hidden = true;
     if (gameContainer) gameContainer.hidden = false;
     currentState = GameState.PLAYING;
     elapsedTime = 0;
     score = 0;
+    completedSeamsCount = 0;
+    collisionCount = 0;
     if (scoringSystem) scoringSystem.reset(0);
     if (hudScore) hudScore.textContent = "0";
+    if (playerBobbin && threadManager) {
+      playerBobbin.x = LOGICAL_WIDTH / 2;
+      playerBobbin.y = LOGICAL_HEIGHT / 2;
+      playerBobbin.threadCapacity = threadManager.maxCapacity;
+    }
     if (seamManager) seamManager.selectPattern(0);
     if (pauseBtn) pauseBtn.textContent = "Pause";
     startLoop();
@@ -400,11 +481,28 @@
   }
 
   function returnToMenu() {
+    closeModal(levelCompleteModal);
+    closeModal(gameOverModal);
     stopLoop();
     currentState = GameState.MENU;
     if (gameContainer) gameContainer.hidden = true;
     if (mainMenu) mainMenu.hidden = false;
   }
+
+  if (lcContinueBtn) {
+    lcContinueBtn.addEventListener("click", function () {
+      if (currentLevel < unlockedLevel) {
+        currentLevel += 1;
+      }
+      startGame();
+    });
+  }
+  if (lcRetryBtn) lcRetryBtn.addEventListener("click", startGame);
+  if (lcMenuBtn) lcMenuBtn.addEventListener("click", returnToMenu);
+  if (goRetryBtn) goRetryBtn.addEventListener("click", startGame);
+  if (goMenuBtn) goMenuBtn.addEventListener("click", returnToMenu);
+
+  loadProgress();
 
   if (playBtn) {
     playBtn.addEventListener("click", startGame);

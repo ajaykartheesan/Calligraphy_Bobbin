@@ -127,6 +127,50 @@
     </div>
   </div>
 
+  <!-- Level Complete Modal (Phase 15) -->
+  <div id="level-complete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="level-complete-title" hidden>
+    <div class="modal-parchment">
+      <div class="modal-header">
+        <h2 id="level-complete-title">Level Complete</h2>
+      </div>
+      <div class="brush-divider brush-divider--sm" aria-hidden="true"></div>
+      <div class="modal-body">
+        <p id="lc-summary">You have mastered this scroll.</p>
+        <ul class="info-list">
+          <li><strong>Final Score:</strong> <span id="lc-score">0</span></li>
+          <li><strong>Rating:</strong> <span id="lc-rating">Bronze</span></li>
+          <li><strong>Completed Seams:</strong> <span id="lc-seams">0</span></li>
+        </ul>
+      </div>
+      <div class="modal-footer" style="gap: 0.5rem; flex-wrap: wrap;">
+        <button id="lc-continue-btn" class="ink-button ink-button--sm ink-button--primary" type="button">Continue</button>
+        <button id="lc-retry-btn" class="ink-button ink-button--sm" type="button">Retry</button>
+        <button id="lc-menu-btn" class="ink-button ink-button--sm" type="button">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal (Phase 15) -->
+  <div id="game-over-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="game-over-title" hidden>
+    <div class="modal-parchment">
+      <div class="modal-header">
+        <h2 id="game-over-title">Game Over</h2>
+      </div>
+      <div class="brush-divider brush-divider--sm" aria-hidden="true"></div>
+      <div class="modal-body">
+        <p id="go-reason">Your ink thread has been lost.</p>
+        <ul class="info-list">
+          <li><strong>Final Score:</strong> <span id="go-score">0</span></li>
+          <li><strong>Completed Seams:</strong> <span id="go-seams">0</span></li>
+        </ul>
+      </div>
+      <div class="modal-footer" style="gap: 0.5rem; flex-wrap: wrap;">
+        <button id="go-retry-btn" class="ink-button ink-button--sm ink-button--primary" type="button">Retry</button>
+        <button id="go-menu-btn" class="ink-button ink-button--sm" type="button">Main Menu</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/bobbin.js"></script>
   <script src="js/thread.js"></script>
   <script src="js/physics.js"></script>
