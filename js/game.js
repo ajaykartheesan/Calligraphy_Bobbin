@@ -20,6 +20,7 @@
   const menuBtn = document.getElementById("menu-btn");
   const hudThread = document.getElementById("hud-thread");
   const hudScore = document.getElementById("hud-score");
+  const hudWarning = document.getElementById("hud-warning");
 
   let score = 0;
 
@@ -59,6 +60,16 @@
       ? new window.SeamManager({
           onScore: function (points) {
             score += points;
+            if (hudScore) hudScore.textContent = String(score);
+          },
+        })
+      : null;
+
+  const collisionSystem =
+    typeof window.CollisionSystem === "function"
+      ? new window.CollisionSystem({
+          onPenalty: function (points) {
+            score = Math.max(0, score - points);
             if (hudScore) hudScore.textContent = String(score);
           },
         })
@@ -184,6 +195,13 @@
           seamManager.nextPattern();
         }
       }
+
+      if (collisionSystem) {
+        collisionSystem.update(dt, playerBobbin, threadManager, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+        if (hudWarning) {
+          hudWarning.textContent = collisionSystem.warningText;
+        }
+      }
     }
   }
 
@@ -220,9 +238,12 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(34, 34, LOGICAL_WIDTH - 68, LOGICAL_HEIGHT - 68);
 
-    // Render seam pattern, wind indicator, unwound thread, and the wooden bobbin
+    // Render seam pattern, obstacles, wind indicator, unwound thread, and the wooden bobbin
     if (seamManager) {
       seamManager.render(ctx);
+    }
+    if (collisionSystem) {
+      collisionSystem.render(ctx);
     }
     if (windSystem) {
       windSystem.render(ctx, LOGICAL_WIDTH);
