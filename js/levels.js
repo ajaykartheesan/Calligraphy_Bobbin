@@ -48,6 +48,17 @@
       tempCycleSpeed: 0.45,
       objectiveText: "Thermal Workshop: Rapid heat & cold cycles! Manage loose/tight thread across 5 seams.",
     },
+    {
+      id: 5,
+      name: "Grandmaster Finale",
+      difficulty: "hard",
+      spoolCapacity: 75,
+      requiredSeams: 7,
+      patternIndices: [0, 1, 2, 3, 4, 5, 6],
+      windInterval: 2.8,
+      tempCycleSpeed: 0.55,
+      objectiveText: "Grandmaster Finale: Master all 7 seams under fierce winds, rapid thermal shifts & 5 ink blots!",
+    },
   ];
 
   function getLevelConfig(levelId) {

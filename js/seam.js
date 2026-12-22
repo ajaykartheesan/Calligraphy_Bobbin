@@ -66,6 +66,35 @@
         { x: 1020, y: 380 },
       ],
     },
+    {
+      name: "Imperial Wave",
+      difficulty: "Master",
+      pointsReward: 400,
+      points: [
+        { x: 180, y: 350 },
+        { x: 310, y: 180 },
+        { x: 460, y: 510 },
+        { x: 600, y: 180 },
+        { x: 740, y: 510 },
+        { x: 890, y: 180 },
+        { x: 1020, y: 350 },
+      ],
+    },
+    {
+      name: "Grandmaster Seal",
+      difficulty: "Grandmaster",
+      pointsReward: 500,
+      points: [
+        { x: 600, y: 140 },
+        { x: 900, y: 240 },
+        { x: 900, y: 460 },
+        { x: 600, y: 560 },
+        { x: 300, y: 460 },
+        { x: 300, y: 240 },
+        { x: 600, y: 140 },
+        { x: 600, y: 350 },
+      ],
+    },
   ];
 
   class SeamManager {

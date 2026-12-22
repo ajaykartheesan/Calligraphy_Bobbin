@@ -56,6 +56,7 @@
 
     getRating(scoreVal) {
       const s = typeof scoreVal === "number" ? scoreVal : this.score;
+      if (s >= 1200) return "Grandmaster";
       if (s >= 450) return "Gold";
       if (s >= 250) return "Silver";
       return "Bronze";

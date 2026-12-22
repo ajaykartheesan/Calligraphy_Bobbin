@@ -431,9 +431,17 @@
 
   function triggerLevelComplete() {
     currentState = GameState.LEVEL_COMPLETE;
-    if (currentLevel >= unlockedLevel) {
+    if (currentLevel >= unlockedLevel && currentLevel < 5) {
       unlockedLevel = currentLevel + 1;
       saveProgress();
+    }
+    const lcTitle = document.getElementById("level-complete-title");
+    if (lcTitle) {
+      lcTitle.textContent =
+        currentLevel === 5 ? "Grandmaster Victory!" : "Level Complete";
+    }
+    if (lcContinueBtn) {
+      lcContinueBtn.hidden = currentLevel >= 5;
     }
     if (lcScore) lcScore.textContent = String(score);
     if (lcRating) lcRating.textContent = scoringSystem ? scoringSystem.getRating() : "Bronze";
