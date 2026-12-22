@@ -202,8 +202,9 @@
         threadManager.update(dt, windPressed, unwindPressed, wx, wy, exp);
       }
 
-      if (hudThread) {
-        hudThread.textContent = Math.round(playerBobbin.threadCapacity) + "%";
+      if (hudThread && threadManager) {
+        hudThread.textContent =
+          Math.round(playerBobbin.threadCapacity) + " / " + threadManager.maxCapacity;
       }
 
       if (seamManager) {
@@ -229,6 +230,7 @@
         if (hudWarning) {
           hudWarning.textContent =
             collisionSystem.warningText ||
+            (threadManager ? threadManager.warningText : "") ||
             (temperatureSystem ? temperatureSystem.warningText : "");
         }
       }

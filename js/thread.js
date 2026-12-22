@@ -6,18 +6,42 @@
 (function (global) {
   "use strict";
 
+  const SPOOL_DIFFICULTY = {
+    easy: 120,
+    medium: 100,
+    hard: 80,
+  };
+
   class ThreadManager {
     constructor(bobbin, options) {
       const opts = options || {};
       this.bobbin = bobbin;
-      this.maxCapacity = typeof opts.maxCapacity === "number" ? opts.maxCapacity : 100;
-      this.windRate = typeof opts.windRate === "number" ? opts.windRate : 32; // % per second
-      this.unwindRate = typeof opts.unwindRate === "number" ? opts.unwindRate : 28; // % per second
+      this.difficulty = opts.difficulty || "medium";
+      this.maxCapacity =
+        typeof opts.maxCapacity === "number"
+          ? opts.maxCapacity
+          : SPOOL_DIFFICULTY[this.difficulty] || 100;
+      if (this.bobbin) {
+        this.bobbin.threadCapacity = this.maxCapacity;
+      }
+      this.windRate = typeof opts.windRate === "number" ? opts.windRate : 32; // units per second
+      this.unwindRate = typeof opts.unwindRate === "number" ? opts.unwindRate : 28; // units per second
       this.unwoundLength = 0;
       this.maxUnwoundLength = 220;
       this.wavePhase = 0;
       this.isWinding = false;
       this.isUnwinding = false;
+      this.warningText = "";
+    }
+
+    setDifficulty(level) {
+      if (SPOOL_DIFFICULTY[level]) {
+        this.difficulty = level;
+        this.maxCapacity = SPOOL_DIFFICULTY[level];
+        if (this.bobbin) {
+          this.bobbin.threadCapacity = Math.min(this.bobbin.threadCapacity, this.maxCapacity);
+        }
+      }
     }
 
     update(dt, windPressed, unwindPressed, windX, windY, expansionFactor) {
@@ -54,6 +78,15 @@
       const targetLength = usedRatio * this.maxUnwoundLength * this.expansionFactor;
       this.unwoundLength += (targetLength - this.unwoundLength) * Math.min(1, dt * 10);
       this.wavePhase += dt * (this.isWinding || this.isUnwinding ? 7 : 2.5);
+
+      const ratio = this.bobbin.threadCapacity / this.maxCapacity;
+      if (this.bobbin.threadCapacity <= 0) {
+        this.warningText = "Spool Empty! Hold SPACE to wind.";
+      } else if (ratio <= 0.25) {
+        this.warningText = "Low Thread!";
+      } else {
+        this.warningText = "";
+      }
     }
 
     render(ctx) {
@@ -99,6 +132,29 @@
       ctx.beginPath();
       ctx.arc(tipX, tipY, 3.5, 0, Math.PI * 2);
       ctx.fill();
+
+      // Visual spool capacity indicator (bottom-left of scroll)
+      const ratio = Math.max(0, Math.min(1, this.bobbin.threadCapacity / this.maxCapacity));
+      const barX = 44;
+      const barY = 632;
+      const barW = 180;
+      const barH = 14;
+
+      ctx.fillStyle = "rgba(244, 235, 217, 0.9)";
+      ctx.strokeStyle = "#a67c52";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(barX, barY, barW, barH, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = ratio <= 0.25 ? "#b83227" : "#2f6b3b";
+      if (ratio > 0) {
+        ctx.beginPath();
+        ctx.roundRect(barX + 2, barY + 2, (barW - 4) * ratio, barH - 4, 3);
+        ctx.fill();
+      }
+
       ctx.restore();
     }
   }
