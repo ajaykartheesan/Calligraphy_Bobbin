@@ -56,11 +56,26 @@
   const windSystem =
     typeof window.WindSystem === "function" ? new window.WindSystem() : null;
 
+  const scoringSystem =
+    typeof window.ScoringSystem === "function" ? new window.ScoringSystem() : null;
+
   const seamManager =
     typeof window.SeamManager === "function"
       ? new window.SeamManager({
           onScore: function (points) {
-            score += points;
+            if (scoringSystem && threadManager) {
+              const ratio = playerBobbin.threadCapacity / threadManager.maxCapacity;
+              scoringSystem.awardPattern(
+                seamManager.patternIndex,
+                points,
+                elapsedTime,
+                ratio
+              );
+              score = scoringSystem.score;
+              scoringSystem.saveBestScore(1);
+            } else {
+              score += points;
+            }
             if (hudScore) hudScore.textContent = String(score);
           },
         })
@@ -70,7 +85,12 @@
     typeof window.CollisionSystem === "function"
       ? new window.CollisionSystem({
           onPenalty: function (points) {
-            score = Math.max(0, score - points);
+            if (scoringSystem) {
+              scoringSystem.applyPenalty(points);
+              score = scoringSystem.score;
+            } else {
+              score = Math.max(0, score - points);
+            }
             if (hudScore) hudScore.textContent = String(score);
           },
         })
@@ -211,6 +231,7 @@
         seamManager.update(dt, playerBobbin);
         if (seamManager.completed && seamManager.feedbackTimer === 0) {
           seamManager.nextPattern();
+          if (scoringSystem) scoringSystem.startPattern(elapsedTime);
         }
       }
 
@@ -302,7 +323,9 @@
       if (currentState === GameState.PAUSED) {
         label = "PAUSED";
       } else if (currentState === GameState.LEVEL_COMPLETE) {
-        label = "LEVEL COMPLETE";
+        const rating = scoringSystem ? scoringSystem.getRating() : "Bronze";
+        const best = scoringSystem ? scoringSystem.getBestScore(1) : score;
+        label = "LEVEL COMPLETE — Score: " + score + " (" + rating + ") | Best: " + best;
       } else if (currentState === GameState.GAME_OVER) {
         label = "GAME OVER";
       }
@@ -350,6 +373,7 @@
     currentState = GameState.PLAYING;
     elapsedTime = 0;
     score = 0;
+    if (scoringSystem) scoringSystem.reset(0);
     if (hudScore) hudScore.textContent = "0";
     if (seamManager) seamManager.selectPattern(0);
     if (pauseBtn) pauseBtn.textContent = "Pause";
