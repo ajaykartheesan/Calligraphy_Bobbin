@@ -20,8 +20,11 @@
       this.isUnwinding = false;
     }
 
-    update(dt, windPressed, unwindPressed) {
+    update(dt, windPressed, unwindPressed, windX, windY) {
       if (!this.bobbin) return;
+
+      this.windX = typeof windX === "number" ? windX : 0;
+      this.windY = typeof windY === "number" ? windY : 0;
 
       this.isWinding = false;
       this.isUnwinding = false;
@@ -57,8 +60,14 @@
 
       const startX = this.bobbin.x;
       const startY = this.bobbin.y + this.bobbin.height * 0.25;
-      const endX = startX;
-      const endY = Math.min(660, startY + this.unwoundLength);
+      const wx = this.windX || 0;
+      const wy = this.windY || 0;
+
+      const endX = Math.max(40, Math.min(1160, startX + wx * this.unwoundLength * 0.45));
+      const endY = Math.max(
+        40,
+        Math.min(660, startY + this.unwoundLength + wy * this.unwoundLength * 0.25)
+      );
 
       ctx.save();
       ctx.strokeStyle = "#b83227";
@@ -69,11 +78,17 @@
       ctx.moveTo(startX, startY);
 
       const segments = 12;
+      let tipX = endX;
+      let tipY = endY;
       for (let i = 1; i <= segments; i++) {
         const t = i / segments;
+        const curve = t * t;
+        const px = startX + (endX - startX) * curve;
         const py = startY + (endY - startY) * t;
         const sway = Math.sin(this.wavePhase + t * Math.PI * 2) * (6 * t);
-        ctx.lineTo(endX + sway, py);
+        tipX = px + sway;
+        tipY = py;
+        ctx.lineTo(tipX, tipY);
       }
 
       ctx.stroke();
@@ -81,7 +96,7 @@
       // Small ink-thread tip
       ctx.fillStyle = "#1c1917";
       ctx.beginPath();
-      ctx.arc(endX + Math.sin(this.wavePhase + Math.PI * 2) * 6, endY, 3.5, 0, Math.PI * 2);
+      ctx.arc(tipX, tipY, 3.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }

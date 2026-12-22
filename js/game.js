@@ -48,6 +48,9 @@
       ? new window.ThreadManager(playerBobbin)
       : null;
 
+  const windSystem =
+    typeof window.WindSystem === "function" ? new window.WindSystem() : null;
+
   const howToPlayModal = document.getElementById("how-to-play-modal");
   const settingsModal = document.getElementById("settings-modal");
 
@@ -142,6 +145,10 @@
     }
     elapsedTime += dt;
 
+    if (windSystem) {
+      windSystem.update(dt);
+    }
+
     if (playerBobbin) {
       const dir = getMovementDirection();
       playerBobbin.update(dt, dir.dx, dir.dy, LOGICAL_WIDTH, LOGICAL_HEIGHT);
@@ -149,7 +156,9 @@
       if (threadManager) {
         const windPressed = keysPressed.has("Space");
         const unwindPressed = keysPressed.has("ShiftLeft") || keysPressed.has("ShiftRight");
-        threadManager.update(dt, windPressed, unwindPressed);
+        const wx = windSystem ? windSystem.windX : 0;
+        const wy = windSystem ? windSystem.windY : 0;
+        threadManager.update(dt, windPressed, unwindPressed, wx, wy);
       }
 
       if (hudThread) {
@@ -191,7 +200,10 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(34, 34, LOGICAL_WIDTH - 68, LOGICAL_HEIGHT - 68);
 
-    // Render unwound thread and the wooden bobbin
+    // Render wind indicator, unwound thread, and the wooden bobbin
+    if (windSystem) {
+      windSystem.render(ctx, LOGICAL_WIDTH);
+    }
     if (threadManager) {
       threadManager.render(ctx);
     }
